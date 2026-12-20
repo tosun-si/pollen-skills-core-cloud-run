@@ -1,0 +1,21 @@
+# Skills and agents deployed by pollen (pollen.yaml is the source of truth)
+.claude/skills/
+.agents/skills/
+.claude/agents/
+.opencode/agents/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.python-version
+
+# Env / secrets
+.envrc
+.env.local
+
+
+# OS / IDE
+.DS_Store
+.idea/
+*.iml

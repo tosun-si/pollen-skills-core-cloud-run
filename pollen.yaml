@@ -1,0 +1,20 @@
+version: 2
+repos:
+  # Personal conventions catalog: architecture, Python tooling, Docker, CI/CD, docs.
+  - repo: https://github.com/tosun-si/skills-core.git
+    revision: fb9c10b3375241238f61a8214dc29df3de6e9df0  # v0.6.0
+    skills:
+      - path: skills/python/python-hexagonal-flat
+      - path: skills/python/python-typer-cli
+      - path: skills/python/python-pydantic-settings
+      - path: skills/python/python-typing-models
+      - path: skills/python/python-functional-style
+      - path: skills/python/python-uv-direnv
+      - path: skills/python/unit-test-given-when-then
+      - path: skills/env/direnv-local-env
+      - path: skills/docker/docker-image-conventions
+      - path: skills/docker/python-docker-multistage
+      - path: skills/docker/docker-bake-cache
+      - path: skills/cicd/cloud-run-cicd-gha
+      - path: skills/meta/agents-md-manager
+      - path: skills/docs/readme-manager
