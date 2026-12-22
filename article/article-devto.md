@@ -1,24 +1,32 @@
 ---
 title: "Same prompt, two codebases: your team conventions as Agent Skills, from an empty folder to Cloud Run"
 published: false
-description: "Same prompt, same model, empty folder: comparing Antigravity with zero skills vs 14 team conventions pinned with pollen — from flat hexagonal Python to Cloud Run."
-tags: ai, googlecloud, python, devops
+description: "Same prompt, same model, empty folder: Antigravity with zero skills vs 14 team conventions pinned with pollen, from flat hexagonal Python to Cloud Run."
+tags: ai, googlecloud, python, antigravity
+cover_image: https://raw.githubusercontent.com/tosun-si/pollen-skills-core-cloud-run/main/article/images/architecture.png
 canonical_url: https://medium.com/@mazlum.tosun/<medium-article-slug>
 ---
 
 > *This article was originally published on [Medium](https://medium.com/@mazlum.tosun/<medium-article-slug>).*
 
-Every team has conventions: how a Python service is laid out, how its Dockerfile is
-built, how it reaches Cloud Run. They usually live in a wiki nobody reads, in the head
-of two senior engineers, and in review comments repeated on every pull request.
+Every team has its conventions. How a Python service is laid out, how the Dockerfile is
+built, how the code reaches Cloud Run. Most of the time they live in a wiki nobody opens,
+in the heads of two senior engineers, and in the same review comments, written again on
+every pull request.
 
-A coding agent does not read the wiki either. So I ran an experiment: the same prompt,
-given twice to Antigravity (`gemini-4-neon-high`) in an empty folder — with global user
-skills temporarily moved aside so neither run inherited anything from my machine. Once
-with nothing else, once with my team conventions installed as Agent Skills. Same model,
-same request, two very different codebases.
+A coding agent doesn't open the wiki either. So I tried something simple: give
+Antigravity (`gemini-4-neon-high`) the exact same prompt twice, in an empty folder. The
+first time with nothing. The second time with my team conventions installed as Agent
+Skills. Same model, same request. I moved my global skills aside before both runs, so
+neither one inherited anything from my machine.
+
+The two codebases have very little in common.
 
 > Disclosure: I am a co-author of pollen and the author of the skills catalog used here.
+
+![Architecture: team skills pinned with pollen at dev time, GitHub Actions CI/CD, and the MCP server on Cloud Run](https://raw.githubusercontent.com/tosun-si/pollen-skills-core-cloud-run/main/article/images/architecture.png)
+
+*Dev time: pollen deploys the skills-core conventions that Antigravity follows to generate the MCP server. CI/CD: GitHub Actions builds with Docker Bake and deploys through Workload Identity Federation. Run time: Cloud Run serves `/mcp` over BigQuery, with the same services as the local CLI.*
 
 ## 1. Same prompt, two codebases
 
@@ -30,9 +38,9 @@ The prompt says *what* to build, never *how*:
 > pipeline that builds the image and deploys it to Cloud Run. Do not deploy anything
 > yourself.
 
-Both runs started from an empty `git init` directory and ran headless (`agy --no-server
---model gemini-4-neon-high -p ...`). The first loaded **0 skills**; the second loaded
-**all 14 workspace skills**. Here is what came out:
+Both runs started from an empty `git init` folder and ran headless (`agy --no-server
+--model gemini-4-neon-high -p ...`). The first one loaded **0 skills**, the second one
+**all 14**. Here is what came out:
 
 | | Without skills | With the team skills |
 |---|---|---|
@@ -45,10 +53,11 @@ Both runs started from an empty `git init` directory and ran headless (`agy --no
 | CI/CD & Cloud Run auth | Single `deploy.yml`; WIF provider & SA emails in `secrets.*`; no release workflow | Split `ci-cd.yml` (dev on `main`, `paths-ignore`) + `release.yml` (`v*.*.*` tag → `prd` environment + GitHub Release); WIF & SA identifiers in `vars.*` |
 | Agent & project docs | `README.md` only | `README.md` + thin `AGENTS.md` + one-line `@AGENTS.md` `CLAUDE.md` bridge |
 
-### Side-by-side: the Dockerfile
+### The Dockerfile
 
-**Without skills** (reasonable, modern — uses `uv`, multi-stage, non-root — yet misses
-our FHS `WORKDIR`, BuildKit cache mounts, Python 3.13 pin, and split `ENTRYPOINT`/`CMD`):
+**Without skills.** Honestly, not bad: `uv`, multi-stage, a non-root user. But it misses
+our `WORKDIR` under `/usr/local/src/app`, the BuildKit cache mounts, the Python 3.13 pin
+and the split `ENTRYPOINT` / `CMD`:
 
 ```dockerfile
 # syntax=docker/dockerfile:1
@@ -134,11 +143,12 @@ ENTRYPOINT ["uvicorn"]
 CMD ["worldcup_mcp.mcp:app", "--host", "0.0.0.0", "--port", "8080"]
 ```
 
-### Side-by-side: GitHub Actions auth & build
+### GitHub Actions: auth and build
 
-**Without skills** (it even chose WIF on its own — which makes the real gap clearer:
-identifiers put in `secrets.*` instead of `vars.*`, no Docker Bake or registry cache,
-pushing `:latest` which breaks immutable Artifact Registry repos, and no `release.yml`):
+**Without skills.** It even picked Workload Identity Federation on its own, which makes
+the real gap easier to see. The identifiers sit in `secrets.*` instead of `vars.*`,
+there is no Docker Bake and no registry cache, it pushes `:latest` (refused by an
+immutable Artifact Registry repo), and there is no `release.yml`:
 
 ```yaml
       - name: Authenticate to Google Cloud (Workload Identity Federation)
@@ -185,15 +195,14 @@ pushing `:latest` which breaks immutable Artifact Registry repos, and no `releas
           TAG: ${{ github.sha }}
 ```
 
-Neither result is *wrong*. The first one is reasonable, clean code — 40 passing tests,
-`uv`, multi-stage Docker, even Workload Identity Federation. It is just not **our**
-code: a reviewer on my team would send it back with the exact same comments as always.
+Neither result is *wrong*. The first one is clean code: 40 passing tests, `uv`,
+multi-stage Docker, even WIF. It's just not **our** code. Someone on my team would send
+it back with the same review comments as always. That's exactly the gap skills close.
 
 ## 2. The conventions behind the second run
 
-The second run had fourteen skills from
-[`skills-core`](https://github.com/tosun-si/skills-core), the open-source catalog of
-the conventions I use on Google Cloud projects:
+The fourteen skills come from [`skills-core`](https://github.com/tosun-si/skills-core),
+the open-source catalog where I keep the conventions I use on Google Cloud projects:
 
 | Area | Skills |
 |---|---|
@@ -204,22 +213,22 @@ the conventions I use on Google Cloud projects:
 | CI/CD | `cloud-run-cicd-gha` |
 | Docs | `readme-manager`, `agents-md-manager` |
 
-A skill is a folder with a `SKILL.md` that the agent loads when the task matches its
-description. They compose: `python-docker-multistage` builds on
-`docker-image-conventions`, `cloud-run-cicd-gha` builds the image with the bake file of
-`docker-bake-cache`, and `python-uv-direnv` layers uv venv activation on top of
-`direnv-local-env`. None of them knows about this project — that is the point of a
-catalog: write a convention once, every repository of the team gets it.
+A skill is a folder with a `SKILL.md`. The agent loads it when the task matches its
+description. And skills compose: `python-docker-multistage` builds on
+`docker-image-conventions`, `cloud-run-cicd-gha` builds the image with the bake file
+from `docker-bake-cache`, and `python-uv-direnv` adds uv venv activation on top of
+`direnv-local-env`. None of them knows about this project. That's the whole point of a
+catalog: you write a convention once, and every repository of the team gets it.
 
-Why an MCP server for the demo? It is exactly what `python-hexagonal-flat` is for: one
-core, several entrypoints — a CLI locally, MCP over HTTP once deployed — and BigQuery
-behind a port, replaced by a fake in the tests. No agent guesses that architecture on
-its own.
+Why an MCP server for the demo? Because it's exactly what `python-hexagonal-flat` is
+made for: one core, several entrypoints (a CLI locally, MCP over HTTP once deployed),
+and BigQuery behind a port that a fake replaces in the tests. The baseline run didn't
+come up with that architecture on its own.
 
 ## 3. Sharing the skills in a team
 
-Antigravity reads workspace skills from `.agents/skills/`. The question is how they get
-there, the same way on every laptop and in CI. The repository commits a declaration,
+Antigravity reads workspace skills from `.agents/skills/`. The real question is how they
+get there, the same way on every laptop and in CI. The repository commits a declaration,
 and [pollen](https://github.com/groupbees/pollen) deploys the skills from it:
 
 ```yaml
@@ -239,16 +248,16 @@ repos:
 pollen update
 ```
 
-The skills land in `.agents/skills/` (and `.claude/skills/`), both gitignored; the
-catalog is pinned to the commit of a release, and an upgrade is a one-line pull request.
-Why a commit rather than a tag, how upgrades are reviewed and how CI guards the pin is
-the subject of my
+The skills land in `.agents/skills/` (and in `.claude/skills/` for Claude Code), both
+gitignored. The catalog is pinned to the commit of a release, so an upgrade is a
+one-line pull request. Why a commit rather than a tag, how upgrades get reviewed and how
+CI guards the pin: that's the topic of my
 [previous article](https://medium.com/@mazlum.tosun/pin-your-coding-agents-skills-to-a-commit-adk-agents-cli-antigravity-and-pollen-fd3aa066125f).
 
 ## 4. Generating the app
 
-Before writing a single source file, Antigravity's stream log showed it discovering and
-reading all 14 skills from `.agents/skills/`:
+Before writing a single file, Antigravity discovered and read all 14 skills from
+`.agents/skills/`. You can see it in the stream log:
 
 ```text
 Skills loaded in with-skills run (14):
@@ -268,49 +277,28 @@ Skills loaded in with-skills run (14):
  - agents-md-manager
 ```
 
-*(In the pure empty-folder A/B run, that produced 71 passing Given-When-Then tests at
-93.38% coverage and 0 `mypy --strict` errors, plus `AGENTS.md` and the one-line
-`@AGENTS.md` `CLAUDE.md` bridge. For the companion repository below, we then wired the
-exact same architecture to the live `fifa_world_cup_2026` BigQuery schema.)*
+Then, skill by skill:
 
-What happened, skill by skill:
+- **`python-hexagonal-flat`**: one top-level package `worldcup_mcp/`, no `src/`. Pure
+  `core/` modules with zero I/O imports, a `WorldCupStatsPort` Protocol in `ports.py`,
+  three operations in `service.py`, the BigQuery adapter in `adapters/`, lazy wiring (so
+  `worldcup --help` never touches Google Cloud), and two thin entrypoints over the same
+  services: `cli.py` and `mcp.py`.
+- **`python-typer-cli`, `python-pydantic-settings`, `python-typing-models`**: a
+  `worldcup` CLI with `players` and `teams` sub-commands, `WORLDCUP_`-prefixed settings,
+  Pydantic validation at the BigQuery boundary, and `mypy --strict` passing on all 21
+  files.
+- **`unit-test-given-when-then`**: tests named `test_given_<X>_when_<Y>_then_<Z>`, backed
+  by a structural `FakeWorldCupStats`. No mocks, no cloud access.
+- **`python-docker-multistage`, `docker-image-conventions`**: the Dockerfile above. It
+  even stays on `-slim` rather than Alpine on purpose: `google-cloud-bigquery` and
+  `grpcio` ship glibc wheels.
+- **`cloud-run-cicd-gha`, `docker-bake-cache`**: `docker-bake.hcl` with the registry
+  cache, `ci-cd.yml` (checks on pull requests, deploy to dev on `main`) and
+  `release.yml` (a `v*.*.*` tag deploys to prd and creates the GitHub Release).
 
-- **`python-hexagonal-flat`** produced a single top-level package `worldcup_mcp/`
-  (`uv_build` with `module-root = ""`, no `src/` ceremony): pure `core/` modules
-  (frozen dataclasses, accent-stripping search normalization, exhaustive `match` /
-  `assert_never` team record aggregation, zero I/O imports), `WorldCupStatsPort` as a
-  structural `typing.Protocol` in `ports.py`, three operations in `service.py`
-  (`get_top_scorers`, `get_team_matches`, `get_player_stats`), a parameterized BigQuery
-  adapter in `adapters/bigquery.py`, lazy `@cache` wiring in `wiring.py` (so
-  `worldcup --help` never imports `google.cloud` or touches ADC), and two thin
-  entrypoints over the exact same `Services`: `cli.py` and `mcp.py`.
-- **`python-typer-cli` / `python-pydantic-settings` / `python-typing-models`** shaped
-  the `worldcup` CLI with `players` and `teams` sub-apps, `Annotated` parameters, a
-  `StrEnum` `--format table|json` (data on stdout, errors on stderr), `WORLDCUP_`-prefixed
-  nested settings (`WORLDCUP_BIGQUERY__PROJECT_ID`, `WORLDCUP_BIGQUERY__DATASET`,
-  `WORLDCUP_BIGQUERY__LOCATION`) via `lru_cache`, Pydantic v2 row validation at the
-  BigQuery boundary, and `mypy --strict` with the `pydantic.mypy` plugin passing with
-  zero errors across 21 files.
-- **`unit-test-given-when-then`** drove 51 pytest tests named
-  `test_given_<X>_when_<Y>_then_<Z>` with `# GIVEN` / `# WHEN` / `# THEN` markers,
-  backed by a structural `FakeWorldCupStats` in `tests/conftest.py` (no inheritance, no
-  mocks, no cloud access) plus pure SQL builder tests and `Forbidden` / `NotFound`
-  error-translation tests.
-- **`python-docker-multistage` / `docker-image-conventions`** generated a multi-stage
-  Dockerfile with `WORKDIR /usr/local/src/app`, `uv sync --frozen --no-install-project
-  --no-dev` dependency caching in `ghcr.io/astral-sh/uv:python3.13-bookworm-slim`
-  (staying on `-slim` rather than Alpine because `google-cloud-bigquery` / `grpcio`
-  ship `manylinux` glibc wheels), a lean `python:3.13-slim-bookworm` runtime without
-  `uv`, a non-root `app` user, and split `ENTRYPOINT ["uvicorn"]` / `CMD`.
-- **`cloud-run-cicd-gha` / `docker-bake-cache`** wired `docker-bake.hcl` (`linux/amd64`,
-  `:buildcache` with `ignore-error=true` on `cache-from` and `mode=max` on `cache-to`),
-  `.github/workflows/ci-cd.yml` (lint + `mypy` + `pytest` on PRs, WIF + Bake + Cloud
-  Run deploy on `main`, `paths-ignore` on `article/**` and `**/*.md`), and
-  `.github/workflows/release.yml` (semver tag `v*.*.*` → `prd` environment + GitHub
-  Release).
-
-Here is the port and one operation as generated — notice the absence of any cloud SDK
-or framework import:
+Here is the port and one operation, as generated. Not a single cloud SDK or framework
+import:
 
 ```python
 # worldcup_mcp/ports.py
@@ -368,7 +356,7 @@ def get_team_matches(
     )
 ```
 
-And the `docker-bake.hcl` that both local builds and GitHub Actions share:
+And the `docker-bake.hcl` shared by local builds and GitHub Actions:
 
 ```hcl
 target "app" {
@@ -383,7 +371,10 @@ target "app" {
 }
 ```
 
-Everything passes locally without touching BigQuery:
+A word on the numbers. In the empty-folder run, the agent produced 71 passing tests at
+93.38% coverage. The companion repository is that same architecture, wired afterwards
+to the live `fifa_world_cup_2026` schema, so its numbers differ a bit. Everything
+passes locally, without touching BigQuery:
 
 ```text
 $ uv run ruff check . && uv run ruff format --check .
@@ -399,8 +390,8 @@ Required test coverage of 80.0% reached. Total coverage: 86.51%
 51 passed in 1.59s
 ```
 
-And against the real BigQuery dataset (`fifa_world_cup_2026`), the local
-CLI uses the exact same `Services` that the MCP server exposes over HTTP:
+And against the real dataset, the local CLI uses the exact same services the MCP server
+exposes over HTTP:
 
 ```text
 $ uv run worldcup players top-scorers --limit 5
@@ -418,19 +409,17 @@ $ uv run worldcup players top-scorers --limit 5
 
 ## 5. Deploying to Cloud Run
 
-No service-account JSON key is created or stored in GitHub. The workflow authenticates
-through Workload Identity Federation using repository **Variables** (identifiers, not
-secrets): `GCP_WIF_PROVIDER`, `GCP_SA_FAC_DEV`, `GCP_SA_FAC_PRD`, plus the target
-runtime/registry project and service-account identifiers — nothing internal is hardcoded
-in this public repository.
+No service account key anywhere. The workflow authenticates with Workload Identity
+Federation, and the identifiers are repository **Variables**, not secrets:
+`GCP_WIF_PROVIDER`, `GCP_SA_FAC_DEV`, `GCP_SA_FAC_PRD`, plus the registry and runtime
+projects. Nothing internal is hardcoded in this public repository.
 
-On push to `main`, `.github/workflows/ci-cd.yml` runs the quality gate, builds and
-pushes the image + `:buildcache` to Artifact Registry, and deploys `worldcup-mcp` to
-Cloud Run with `--port=8080` and `--no-allow-unauthenticated` (private by default —
-only callers with `roles/run.invoker` can reach `/mcp`).
+On every push to `main`, `ci-cd.yml` runs the checks, pushes the image and its
+`:buildcache` to Artifact Registry, and deploys `worldcup-mcp` to Cloud Run with
+`--no-allow-unauthenticated`. The service is private by default: only callers with
+`roles/run.invoker` reach `/mcp`.
 
-On the first push to `main`, the generated workflow went green in under two minutes
-(`lint-and-test` in 13s, `build-and-deploy` in 1m44s):
+The first push to `main` went green in under two minutes:
 
 ```text
 ✓ lint-and-test in 13s
@@ -439,14 +428,14 @@ On the first push to `main`, the generated workflow went green in under two minu
   ✓ uv run mypy worldcup_mcp tests
   ✓ uv run pytest -q
 ✓ build-and-deploy in 1m44s
-  ✓ google-github-actions/auth@v2          (WIF — no JSON key)
+  ✓ google-github-actions/auth@v2          (WIF, no JSON key)
   ✓ docker/bake-action@v5                  (image + :buildcache to Artifact Registry)
   ✓ google-github-actions/deploy-cloudrun@v2
 ```
 
-Unauthenticated requests are rejected at the Cloud Run layer (`HTTP 403`). With a
-short-lived Google Cloud identity token (or via `gcloud run services proxy`), `/mcp`
-serves the exact same `Services` over Streamable HTTP directly from BigQuery:
+Without a token, Cloud Run says no (`HTTP 403`). With a short-lived identity token (or
+through `gcloud run services proxy`), `/mcp` answers over Streamable HTTP, straight
+from BigQuery:
 
 ```bash
 curl -s -o /dev/null -w "HTTP %{http_code}\n" https://worldcup-mcp-<hash>-ew.a.run.app/health
@@ -474,27 +463,31 @@ curl -s \
 }
 ```
 
-## 6. What the skills do not do
+## 6. What the skills don't do
 
-Skills pin the **conventions**, not the output. Two runs of the same prompt do not
-produce the same code; they produce code that follows the same rules — which is what a
-reviewer checks, and what the review still has to check.
+Skills pin the **conventions**, not the output. Run the same prompt twice and you won't
+get the same code. You get code that follows the same rules, which is what a reviewer
+checks, and what the review still has to check.
 
-They also change: a new rule in `python-docker-multistage`, a fix in
+Skills also change: a new rule in `python-docker-multistage`, a fix in
 `cloud-run-cicd-gha`. Our own skills go through code review in the catalog repository,
-like any code. The next step for us is evals: fixed tasks, the agent run headless
-several times, assertions on invariants — the Dockerfile runs as non-root, no JSON key
-is ever committed, the tests are still there.
+like any other code. The next step for us is evals: fixed tasks, the agent run headless
+several times, and assertions on what must always hold. The Dockerfile runs as non-root,
+no JSON key ever gets committed, the tests are still there.
 
 ## 7. Takeaways
 
-- Conventions a coding agent follows have to be **skills**, not a wiki.
-- The proof is cheap: run the same prompt with and without them.
-- A catalog is written once and applied to every repository of the team.
-- Share it through a **declaration** pinned to a commit, not copied files.
+- If you want a coding agent to follow your conventions, write them as **skills**, not
+  in a wiki.
+- The proof is cheap: run the same prompt with and without them, and compare.
+- A catalog is written once and applies to every repository of the team.
+- Share it as a **declaration** pinned to a commit, not as copied files.
+
+Try it with your own conventions: take the review comment you write most often, turn it
+into a skill, and run the same prompt twice. I'd love to hear what changes.
 
 If pollen solves a problem you have, a ⭐ on [GitHub](https://github.com/groupbees/pollen)
-helps other teams find it — and issues and feedback are just as welcome.
+helps other teams find it. Issues and feedback are just as welcome.
 
 ## Resources
 
