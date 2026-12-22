@@ -1,0 +1,20 @@
+# Inherit parent GCP settings if present (optional).
+source_up_if_exists
+
+# venv auto-activation (uv-managed)
+if [ ! -d ".venv" ]; then
+  echo "Creating .venv with uv..."
+  uv venv
+fi
+export VIRTUAL_ENV="$(pwd)/.venv"
+PATH_add "$VIRTUAL_ENV/bin"
+
+# GCP
+export CLOUDSDK_CORE_PROJECT=my-gcp-project
+export CLOUDSDK_COMPUTE_REGION=europe-west1
+
+# Application settings (WORLDCUP_ prefix)
+export WORLDCUP_BIGQUERY__PROJECT_ID=my-gcp-project
+export WORLDCUP_BIGQUERY__DATASET=fifa_world_cup_2026
+export WORLDCUP_BIGQUERY__LOCATION=europe-west1
+export WORLDCUP_LOG_LEVEL=INFO

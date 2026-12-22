@@ -9,11 +9,18 @@ __pycache__/
 *.pyc
 .venv/
 .python-version
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
 # Env / secrets
 .envrc
+.envrc.local
+.direnv/
+.env
 .env.local
-
 
 # OS / IDE
 .DS_Store
