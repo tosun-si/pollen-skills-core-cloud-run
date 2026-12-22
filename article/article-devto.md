@@ -254,6 +254,12 @@ one-line pull request. Why a commit rather than a tag, how upgrades get reviewed
 CI guards the pin: that's the topic of my
 [previous article](https://medium.com/@mazlum.tosun/pin-your-coding-agents-skills-to-a-commit-adk-agents-cli-antigravity-and-pollen-fd3aa066125f).
 
+Notice that the skills are installed **in the project**, not on my machine. pollen can
+also deploy them machine-wide (`pollen update -g`), which I keep for personal skills
+like my commit conventions. For team conventions, the project is the right place: they
+only load when a session opens in this repository, so they don't leak into my other
+projects, where a client's conventions or another catalog apply.
+
 ## 4. Generating the app
 
 Before writing a single file, Antigravity discovered and read all 14 skills from
