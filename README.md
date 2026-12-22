@@ -1,5 +1,7 @@
 # pollen-skills-core-cloud-run
 
+[![ci-cd](https://github.com/tosun-si/pollen-skills-core-cloud-run/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/tosun-si/pollen-skills-core-cloud-run/actions/workflows/ci-cd.yml)
+
 A conventions catalog, pinned with pollen, drives Antigravity to generate a flat hexagonal Python MCP server, its uv Dockerfile, and its GitHub Actions deployment to Cloud Run.
 
 ## Description

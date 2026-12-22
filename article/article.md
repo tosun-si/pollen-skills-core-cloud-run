@@ -1,7 +1,6 @@
 # Same prompt, two codebases: your team conventions as Agent Skills, from an empty folder to Cloud Run
 
-<!-- Draft. Audience: GDE / Google Cloud community. Tool: Antigravity.
-     [TBD] marks what must come from the live Cloud Run deployment and repo URL. -->
+<!-- Audience: GDE / Google Cloud community. Tool: Antigravity. -->
 
 Every team has conventions: how a Python service is laid out, how its Dockerfile is
 built, how it reaches Cloud Run. They usually live in a wiki nobody reads, in the head
@@ -424,8 +423,50 @@ pushes the image + `:buildcache` to Artifact Registry, and deploys `worldcup-mcp
 Cloud Run with `--port=8080` and `--no-allow-unauthenticated` (private by default —
 only callers with `roles/run.invoker` can reach `/mcp`).
 
-[TBD: screenshot or output of the first green push to `main`, the deployed Cloud Run
-service URL, and a live tool call from an MCP client against `/mcp`.]
+On the first push to `main`, the generated workflow went green in under two minutes
+(`lint-and-test` in 13s, `build-and-deploy` in 1m44s):
+
+```text
+✓ lint-and-test in 13s
+  ✓ uv run ruff check .
+  ✓ uv run ruff format --check .
+  ✓ uv run mypy worldcup_mcp tests
+  ✓ uv run pytest -q
+✓ build-and-deploy in 1m44s
+  ✓ google-github-actions/auth@v2          (WIF — no JSON key)
+  ✓ docker/bake-action@v5                  (image + :buildcache to Artifact Registry)
+  ✓ google-github-actions/deploy-cloudrun@v2
+```
+
+Unauthenticated requests are rejected at the Cloud Run layer (`HTTP 403`). With a
+short-lived Google Cloud identity token (or via `gcloud run services proxy`), `/mcp`
+serves the exact same `Services` over Streamable HTTP directly from BigQuery:
+
+```bash
+curl -s -o /dev/null -w "HTTP %{http_code}\n" https://worldcup-mcp-<hash>-ew.a.run.app/health
+# HTTP 403
+
+TOKEN=$(gcloud auth print-identity-token)
+curl -s \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"top_scorers","arguments":{"limit":3}}}' \
+  https://worldcup-mcp-<hash>-ew.a.run.app/mcp | jq '.result.structuredContent'
+```
+
+```json
+{
+  "source": "bigquery:<project-id>.fifa_world_cup_2026 (europe-west1)",
+  "limit": 3,
+  "team_filter": null,
+  "scorers": [
+    { "player_name": "Kylian Mbappé", "team": "France", "goals": 10, "assists": 4, "matches_played": 8, "minutes_played": 698, "club": "Real Madrid C. F." },
+    { "player_name": "Lionel Messi", "team": "Argentina", "goals": 8, "assists": 4, "matches_played": 8, "minutes_played": 740, "club": "Inter Miami CF" },
+    { "player_name": "Jude Bellingham", "team": "England", "goals": 7, "assists": 1, "matches_played": 8, "minutes_played": 616, "club": "Real Madrid C. F." }
+  ]
+}
+```
 
 ## 6. What the skills do not do
 
@@ -451,7 +492,7 @@ helps other teams find it — and issues and feedback are just as welcome.
 
 ## Resources
 
-- Companion repository: [TBD: repo URL once created]
+- Companion repository: [tosun-si/pollen-skills-core-cloud-run](https://github.com/tosun-si/pollen-skills-core-cloud-run)
 - [tosun-si/skills-core](https://github.com/tosun-si/skills-core)
 - [pollen](https://github.com/groupbees/pollen)
 - Previous article: [Pin your coding agent's skills to a commit](https://medium.com/@mazlum.tosun/pin-your-coding-agents-skills-to-a-commit-adk-agents-cli-antigravity-and-pollen-fd3aa066125f)
