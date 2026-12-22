@@ -377,10 +377,12 @@ target "app" {
 }
 ```
 
-A word on the numbers. In the empty-folder run, the agent produced 71 passing tests at
-93.38% coverage. The companion repository is that same architecture, wired afterwards
-to the live `fifa_world_cup_2026` schema, so its numbers differ a bit. Everything
-passes locally, without touching BigQuery:
+A word on the numbers. In the empty folder, the agent never looked at BigQuery: the
+prompt didn't give the schema, so it guessed one. For the companion repository,
+Antigravity worked in the repo itself, with the same 14 skills, and wired the code to the
+real `fifa_world_cup_2026` tables on its own. Different code, same conventions, so the
+numbers differ a bit (51 tests instead of 71). Everything passes locally, without
+touching BigQuery:
 
 ```text
 $ uv run ruff check . && uv run ruff format --check .
