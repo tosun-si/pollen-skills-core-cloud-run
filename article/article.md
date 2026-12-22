@@ -1,4 +1,6 @@
-# Same prompt, two codebases: your team conventions as Agent Skills, from an empty folder to Cloud Run
+# Same prompt, two codebases: our team conventions as Agent Skills
+
+*Only one would pass our code review. Antigravity and pollen, from an empty folder to Cloud Run.*
 
 <!-- Audience: GDE / Google Cloud community. Tool: Antigravity. -->
 

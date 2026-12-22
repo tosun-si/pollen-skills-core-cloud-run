@@ -1,7 +1,7 @@
 ---
-title: "Same prompt, two codebases: your team conventions as Agent Skills, from an empty folder to Cloud Run"
+title: "Same prompt, two codebases: our team conventions as Agent Skills"
 published: false
-description: "Same prompt, same model, empty folder: Antigravity with zero skills vs 14 team conventions pinned with pollen, from flat hexagonal Python to Cloud Run."
+description: "Only one would pass our code review. Same prompt, same model, empty folder: Antigravity without skills vs 14 team conventions pinned with pollen."
 tags: ai, googlecloud, python, antigravity
 cover_image: https://raw.githubusercontent.com/tosun-si/pollen-skills-core-cloud-run/main/article/images/architecture.png
 canonical_url: https://medium.com/@mazlum.tosun/<medium-article-slug>
