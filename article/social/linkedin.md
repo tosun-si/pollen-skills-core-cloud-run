@@ -1,10 +1,37 @@
-# LinkedIn post
+# LinkedIn posts
+
+## Teaser
+
+- **Image**: `article/images/teaser.png`
+- **Planned**: Thursday 24 December, 8:30 to 9:00 Paris time
+- **No link**, neither in the post nor in a comment: if someone asks for the article,
+  reply with the Medium link in the thread
+- **Purpose**: test the holiday audience. If it gets close to the 2,500 impressions of
+  Tuesday 22 December, keep the main post on Tuesday 29 December
+
+```text
+Our team conventions live in a wiki nobody opens.
+
+Our coding agent doesn't open it either.
+
+🧪 So I tried something: turn the review comments I write on every pull request into Agent Skills, and see if Antigravity follows them from an empty folder.
+
+🎯 Short answer: it changes almost everything. Layout, tests, Dockerfile, CI/CD.
+
+Full write-up early next week.
+
+🎄 Happy holidays to everyone celebrating!
+
+#AgentSkills #GoogleCloud #Antigravity
+```
+
+## Main post
 
 - **Image**: `article/images/architecture.png`
 - **Collaborator**: the pollen co-author
 - **Planned**: Tuesday 29 December, 8:30 Paris time (fallback: Tuesday 5 January)
 
-## Post
+### Post
 
 ```text
 Same prompt. Same model. Two very different codebases.
@@ -28,14 +55,14 @@ Full article in the first comment 👇
 #AgentSkills #GoogleCloud #CloudRun #Antigravity #Python
 ```
 
-## First comment
+### First comment
 
 ```text
 📖 Full article: https://medium.com/@mazlum.tosun/same-prompt-two-codebases-our-team-conventions-as-agent-skills-e1b2a6220ab8
 💻 Companion repo: https://github.com/tosun-si/pollen-skills-core-cloud-run
 ```
 
-## Second comment
+### Second comment
 
 ```text
 If pollen solves a problem you have, a ⭐ helps other teams find it: https://github.com/groupbees/pollen
