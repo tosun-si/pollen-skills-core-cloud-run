@@ -4,10 +4,10 @@ published: false
 description: "Only one would pass our code review. Same prompt, same model, empty folder: Antigravity without skills vs 14 team conventions pinned with pollen."
 tags: ai, googlecloud, python, antigravity
 cover_image: https://raw.githubusercontent.com/tosun-si/pollen-skills-core-cloud-run/main/article/images/architecture.png
-canonical_url: https://medium.com/@mazlum.tosun/<medium-article-slug>
+canonical_url: https://medium.com/@mazlum.tosun/same-prompt-two-codebases-our-team-conventions-as-agent-skills-e1b2a6220ab8
 ---
 
-> *This article was originally published on [Medium](https://medium.com/@mazlum.tosun/<medium-article-slug>).*
+> *This article was originally published on [Medium](https://medium.com/@mazlum.tosun/same-prompt-two-codebases-our-team-conventions-as-agent-skills-e1b2a6220ab8).*
 
 Every team has its conventions. How a Python service is laid out, how the Dockerfile is
 built, how the code reaches Cloud Run. Most of the time they live in a wiki nobody opens,
