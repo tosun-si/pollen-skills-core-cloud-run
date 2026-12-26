@@ -8,7 +8,7 @@ A conventions catalog, pinned with pollen, drives Antigravity to generate a flat
 
 Companion code of a blog article for the Google Developer Experts community. Team conventions live as Agent Skills in [`tosun-si/skills-core`](https://github.com/tosun-si/skills-core), declared in [`pollen.yaml`](pollen.yaml) and pinned to a release commit. Antigravity reads them from `.agents/skills/` and generates a FIFA World Cup 2026 stats tool backed by BigQuery (`fifa_world_cup_2026`) — flat hexagonal architecture (`python-hexagonal-flat`) with one core and two entrypoints: a local Typer CLI (`worldcup_mcp/cli.py`) and a Streamable HTTP MCP server (`worldcup_mcp/mcp.py`).
 
-The article draft lives in [`article/article.md`](article/article.md).
+Article: [Same prompt, two codebases: our team conventions as Agent Skills](https://medium.com/@mazlum.tosun/same-prompt-two-codebases-our-team-conventions-as-agent-skills-e1b2a6220ab8) (source in [tech-articles](https://github.com/tosun-si/tech-articles/tree/main/agent-skills-team-conventions)).
 
 ## Getting started
 

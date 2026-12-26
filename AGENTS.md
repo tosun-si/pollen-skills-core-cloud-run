@@ -10,7 +10,7 @@
 - **Domain**: blog article (GDE community) + companion code
 - **Project**: pollen-skills-core-cloud-run
 - **Purpose**: show a conventions catalog (skills-core), pinned with pollen, driving Antigravity to generate a flat hexagonal Python app, its uv Dockerfile and its GitHub Actions CI/CD to Cloud Run
-- **Repo layout**: standalone repo; the article lives in `article/`
+- **Repo layout**: standalone repo; the article lives in [tosun-si/tech-articles](https://github.com/tosun-si/tech-articles/tree/main/agent-skills-team-conventions)
 
 ## Conventions — source of truth (referenced, NOT copied)
 
